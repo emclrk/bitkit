@@ -1,5 +1,6 @@
 from bitstream import Bitstream
 from analysis import find_common_prefix, find_lcs, find_lcs_sequence, positionwise_entropy
+from segment import ProtocolStructure
 import numpy as np
 
 def test_find_common_prefix():
@@ -63,7 +64,42 @@ def test_positionwise_entropy():
     assert positionwise_entropy([]) == []
 
 
+def test_protocol_structure():
+    # Basic fixed/varying extraction
+    s = ProtocolStructure([('fixed', 2), ('varying', 3), ('fixed', 1)])
+    result = s.extract_varying(Bitstream("101011"))
+    assert result.bits == "101", f"got {result.bits}"
+
+    # All varying
+    s = ProtocolStructure([('varying', 4)])
+    result = s.extract_varying(Bitstream("1011"))
+    assert result.bits == "1011", f"got {result.bits}"
+
+    # All fixed
+    s = ProtocolStructure([('fixed', 4)])
+    result = s.extract_varying(Bitstream("1011"))
+    assert result.bits == "", f"got {result.bits}"
+
+    # Repeat
+    s = ProtocolStructure([('repeat', 3, [('fixed', 1), ('varying', 1)])])
+    result = s.extract_varying(Bitstream("101111"))
+    assert result.bits == "011", f"got {result.bits}"
+
+    # Mixed prefix, repeat, and trailer — matches garage door A burst structure shape
+    # structure: fixed(2) + varying(1) + repeat(2, [fixed(2), varying(2)]) + fixed(1) = 12 bits
+    # varying bits: pos 2="1", pos 5-6="10", pos 9-10="11" -> "11011"
+    s = ProtocolStructure([
+        ('fixed', 2),
+        ('varying', 1),
+        ('repeat', 2, [('fixed', 2), ('varying', 2)]),
+        ('fixed', 1)
+    ])
+    result = s.extract_varying(Bitstream("001001000110"))
+    assert result.bits == "11011", f"got {result.bits}"
+
+
 if __name__ == '__main__':
     test_find_common_prefix()
     test_find_lcs()
     test_positionwise_entropy()
+    test_protocol_structure()
