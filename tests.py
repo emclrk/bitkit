@@ -1,6 +1,6 @@
-from bitstream import Bitstream
-from analysis import find_common_prefix, find_lcs, find_lcs_sequence, positionwise_entropy
-from segment import ProtocolStructure, infer_structure
+from bitkit import Bitstream
+from bitkit.analysis import find_common_prefix, find_lcs, find_lcs_sequence, positionwise_entropy
+from bitkit.segment import ProtocolStructure, infer_structure
 import numpy as np
 
 def test_find_common_prefix():

@@ -1,4 +1,4 @@
-from bitstream import Bitstream
+from .bitstream import Bitstream
 import xml.etree.ElementTree as ET
 
 

@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from analysis import get_entropy, positionwise_entropy
+from .analysis import get_entropy, positionwise_entropy
 
 
 def plot_entropy_by_symlen(bitstrs, symlens=range(1, 9), title="Entropy vs Symbol Length"):
