@@ -1,6 +1,6 @@
 from bitstream import Bitstream
 from analysis import find_common_prefix, find_lcs, find_lcs_sequence, positionwise_entropy
-from segment import ProtocolStructure
+from segment import ProtocolStructure, infer_structure
 import numpy as np
 
 def test_find_common_prefix():
@@ -98,8 +98,37 @@ def test_protocol_structure():
     assert result.bits == "11011", f"got {result.bits}"
 
 
+def test_infer_structure():
+    # Fixed then varying then fixed
+    entropies = [0, 0, 0.5, 0.5, 0.5, 0, 0]
+    s = infer_structure(entropies)
+    assert s.descriptors == [('fixed', 2), ('varying', 3), ('fixed', 2)], f"got {s.descriptors}"
+
+    # All fixed
+    entropies = [0, 0, 0]
+    s = infer_structure(entropies)
+    assert s.descriptors == [('fixed', 3)], f"got {s.descriptors}"
+
+    # All varying
+    entropies = [0.5, 0.5, 0.5]
+    s = infer_structure(entropies)
+    assert s.descriptors == [('varying', 3)], f"got {s.descriptors}"
+
+    # Alternating — each position its own field
+    entropies = [0, 0.5, 0, 0.5]
+    s = infer_structure(entropies)
+    assert s.descriptors == [('fixed', 1), ('varying', 1), ('fixed', 1), ('varying', 1)], f"got {s.descriptors}"
+
+    # Inferred structure correctly extracts varying bits
+    entropies = [0, 0, 0.5, 0.5, 0.5, 0, 0]
+    s = infer_structure(entropies)
+    result = s.extract_varying(Bitstream("1010110"))
+    assert result.bits == "101", f"got {result.bits}"
+
+
 if __name__ == '__main__':
     test_find_common_prefix()
     test_find_lcs()
     test_positionwise_entropy()
     test_protocol_structure()
+    test_infer_structure()
