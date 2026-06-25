@@ -132,3 +132,4 @@ if __name__ == '__main__':
     test_positionwise_entropy()
     test_protocol_structure()
     test_infer_structure()
+    print("All tests passed")
